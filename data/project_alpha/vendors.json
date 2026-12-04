@@ -1,0 +1,30 @@
+{
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "vendors": [
+    {
+      "name": "Apex Power Systems",
+      "contact": "p.rivera@apexpower.example",
+      "package": "ELEC-SG-01"
+    },
+    {
+      "name": "Cobalt Electrical",
+      "contact": "ops@cobaltelectrical.example",
+      "package": "ELEC-SG-01"
+    },
+    {
+      "name": "Brightline Grid Co",
+      "contact": "c.nagar@brightlinegrid.example",
+      "package": "ELEC-GEN-01"
+    },
+    {
+      "name": "Meridian Power Systems",
+      "contact": "j.okafor@meridianpower.example",
+      "package": "ELEC-UPS-01"
+    },
+    {
+      "name": "NorthStar Transformers",
+      "contact": "deliveries@northstartransformers.example",
+      "package": "ELEC-TR-01"
+    }
+  ]
+}

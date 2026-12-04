@@ -1,0 +1,41 @@
+{
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "project": "Project Alpha",
+  "milestones": [
+    {
+      "id": "MS-1",
+      "name": "Switchgear submittals approved",
+      "need_date": "2026-12-15",
+      "critical": true,
+      "depends_on": ["SUB-101", "SUB-102"]
+    },
+    {
+      "id": "MS-2",
+      "name": "Switchgear order placed (long-lead)",
+      "need_date": "2026-12-20",
+      "critical": true,
+      "depends_on": ["MS-1"]
+    },
+    {
+      "id": "MS-3",
+      "name": "UPS submittal approved",
+      "need_date": "2026-12-10",
+      "critical": true,
+      "depends_on": ["SUB-104"]
+    },
+    {
+      "id": "MS-4",
+      "name": "Generator submittal approved",
+      "need_date": "2026-12-20",
+      "critical": false,
+      "depends_on": ["SUB-103"]
+    },
+    {
+      "id": "MS-5",
+      "name": "Transformer submittal approved",
+      "need_date": "2026-12-25",
+      "critical": false,
+      "depends_on": ["SUB-105"]
+    }
+  ]
+}

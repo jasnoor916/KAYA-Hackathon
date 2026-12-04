@@ -1,0 +1,61 @@
+{
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "project": "Project Alpha (data center build)",
+  "submittals": [
+    {
+      "id": "SUB-101",
+      "vendor": "Apex Power Systems",
+      "product": "480V switchgear, UL 1558, 2000A main bus",
+      "package": "ELEC-SG-01",
+      "spec_ref": "SPEC-EL-2.04",
+      "due_date": "2026-11-15",
+      "received_date": null,
+      "status": "outstanding",
+      "log_note": ""
+    },
+    {
+      "id": "SUB-102",
+      "vendor": "Cobalt Electrical",
+      "product": "480V switchgear alternate, UL 1558, 2000A",
+      "package": "ELEC-SG-01",
+      "spec_ref": "SPEC-EL-2.04",
+      "due_date": "2026-11-20",
+      "received_date": null,
+      "status": "outstanding",
+      "log_note": ""
+    },
+    {
+      "id": "SUB-103",
+      "vendor": "Brightline Grid Co",
+      "product": "2000 kW standby generator package",
+      "package": "ELEC-GEN-01",
+      "spec_ref": "SPEC-EL-3.10",
+      "due_date": "2026-11-28",
+      "received_date": "2026-12-01",
+      "status": "receipt acknowledged",
+      "log_note": "Received 2026-12-01; under review."
+    },
+    {
+      "id": "SUB-104",
+      "vendor": "Meridian Power Systems",
+      "product": "480V UPS system, 1500 kVA",
+      "package": "ELEC-UPS-01",
+      "spec_ref": "SPEC-EL-4.02",
+      "due_date": "2026-11-10",
+      "received_date": null,
+      "status": "outstanding",
+      "log_note": ""
+    },
+    {
+      "id": "SUB-105",
+      "vendor": "NorthStar Transformers",
+      "product": "15 kV / 480V dry-type transformers",
+      "package": "ELEC-TR-01",
+      "spec_ref": "SPEC-EL-5.11",
+      "due_date": "2026-11-18",
+      "received_date": null,
+      "status": "outstanding",
+      "log_note": ""
+    }
+  ]
+}

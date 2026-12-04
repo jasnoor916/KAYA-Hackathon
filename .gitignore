@@ -1,0 +1,14 @@
+# Generated state (job records, audit logs, world snapshots)
+state/
+state_demo/
+state_demo_events/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+venv/
