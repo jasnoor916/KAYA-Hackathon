@@ -1,0 +1,37 @@
+{
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "emails": [
+    {
+      "id": "M-2001",
+      "vendor": "Apex Power Systems",
+      "from": "p.rivera@apexpower.example",
+      "received_at": "2026-12-01",
+      "subject": "Re: SUB-101 - factory test report coming next week",
+      "body": "Hi team, we are still assembling the factory test report for the SUB-101 switchgear. It will be with you early next week. - P. Rivera, Apex Power Systems"
+    },
+    {
+      "id": "M-2002",
+      "vendor": "Cobalt Electrical",
+      "from": "ops@cobaltelectrical.example",
+      "received_at": "2026-11-29",
+      "subject": "SUB-102 on hold pending UL certification",
+      "body": "Submittal SUB-102 is on hold. We are waiting on our UL certification update for the switchgear lineup and cannot commit to a date until that clears. We will update you once certified."
+    },
+    {
+      "id": "M-2003",
+      "vendor": "Brightline Grid Co",
+      "from": "c.nagar@brightlinegrid.example",
+      "received_at": "2026-12-02",
+      "subject": "SUB-103 received - we are good",
+      "body": "Thanks, SUB-103 generator submittal is in your hands. Everything on our side is current, no issues expected on the schedule."
+    },
+    {
+      "id": "M-2004",
+      "vendor": "NorthStar Transformers",
+      "from": "deliveries@northstartransformers.example",
+      "received_at": "2026-11-25",
+      "subject": "SUB-105 sent via portal - check your inbox",
+      "body": "We pushed the SUB-105 transformer submittal through the portal on 2026-11-24. Please check your shared submittal inbox and confirm receipt."
+    }
+  ]
+}
