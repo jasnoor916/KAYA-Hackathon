@@ -69,12 +69,18 @@ python3 scripts/demo_events.py     # Challenge 1.3 demo → "RESULT: PASS" (no d
 python3 -m pytest -q               # 17 tests
 
 python3 -m amber.web               # web UI → http://localhost:8010
-python3 -m amber.cli run "job text" --job-id my-job
+python3 -m amber.cli run "job text"              # --job-id optional, auto-generated
+python3 -m amber.cli run "job text" --job-id my-job   # explicit id (for resume)
 python3 -m amber.cli approve my-job email:SUB-101:chase-1
 python3 -m amber.cli report my-job --format md
 python3 -m amber.cli audit my-job
 python3 -m amber.mcp_server        # stdio MCP JSON-RPC server (7 tools)
 ```
+
+**Simplest way to run a job:** `python3 -m amber.cli run "Chase the late submittals for Project Alpha"`
+— `--job-id` is now optional; a stable id is auto-generated from the job text
+(e.g. `chase-the-late-submittal-dc6c0d`). Pass `--job-id` only if you want to
+resume the same job later.
 
 **Sandbox note:** in this Arena sandbox, `pip install` needs `--break-system-packages`
 and the system `python3` has no pytest by default. On the user's Mac, the `.venv` is
@@ -190,9 +196,11 @@ CONTEXT.md                THIS FILE — handoff context.
   `injection_detected` audit event, and the item is routed to the human queue.
 - **Confidence model (fixed):** the old model used `min(forecast confidences)` which
   collapsed overall confidence to 0.4 (three vendors had thin order history). The
-  fix blends three dimensions: `0.4*findings + 0.35*actions + 0.25*forecasts`, giving
-  ~0.82. Honest forecast abstention no longer tanks the whole job's confidence. The
-  breakdown is surfaced in the report so it is transparent.
+  fix blends three dimensions: `0.4*findings + 0.35*actions + 0.25*forecasts`. With
+  enriched vendor order history (3 delivered orders each) the forecast confidence is
+  now 0.85 and overall is **~0.91 (high)**. The breakdown is surfaced in the report
+  so it is transparent. Forecasts with a real chance-of-miss above 0.5 are still
+  handed to a human (risk flag), and vendors with no history still abstain honestly.
 
 ## 6. Feature checklist (vs judging criteria)
 
@@ -215,11 +223,11 @@ CONTEXT.md                THIS FILE — handoff context.
 
 ## 7. Testing
 
-`python3 -m pytest -q` → **17 passed**. Covers: plan generation, approval gate
+`python3 -m pytest -q` → **18 passed**. Covers: plan generation, approval gate
 (nothing sent without approval), execution + completion, restart-resume-no-duplicates,
-discrepancy flagging, structured report + sources, low-confidence hand-off, generic
-job fallback, MCP run/status/report, web-UI approval flow, hash-chain integrity +
-tamper detection, prompt-injection detection.
+discrepancy flagging, structured report + sources, risky-forecast hand-off,
+thin-data abstention, generic job fallback, MCP run/status/report, web-UI approval
+flow, hash-chain integrity + tamper detection, prompt-injection detection.
 
 **Demo results (final, verified):**
 - `demo.py` → `done`, 7 actions, 4 emails.
@@ -336,9 +344,13 @@ repeat.
 - **Emails:** 4 `chase-1` (Day 1) + 1 `chase-2` (SUB-102, Day 3 after vague reply).
 - **All data synthetic** — see `data/README_DATA.md`. Simulated today = 2026-12-04,
   7-day grace period, need-date tension engineered in.
+- **Vendor order history:** each vendor (Apex, Cobalt, Meridian, NorthStar) carries
+  3 delivered historical purchase orders with distinct slip profiles, so the
+  delivery-risk specialist forecasts from real observed lead times. NorthStar is the
+  riskiest (~10-day slip), Meridian reliable, Apex/Cobalt in between.
 
 ---
 
-**Last updated:** 2026-12-05. Commit `208d923` (interactive report drill-down).
-**Keep this file current** — update the "Last updated" line and relevant sections
-after every meaningful change.
+**Last updated:** 2026-12-05. Commit `bd84878` (enriched vendor history; simplified
+run command). **Keep this file current** — update the "Last updated" line and
+relevant sections after every meaningful change.
