@@ -1,0 +1,26 @@
+{
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "deliveries": [
+    {
+      "id": "DEL-301",
+      "po": "PO-401",
+      "carrier": "Regional Freight Co",
+      "delivered_at": "2026-08-20",
+      "notes": "Delivered 5 days after promised date; expedite fee charged."
+    },
+    {
+      "id": "DEL-302",
+      "po": "PO-402",
+      "carrier": "RailLine Logistics",
+      "delivered_at": "2026-09-12",
+      "notes": "Delivered 7 days after promised date."
+    },
+    {
+      "id": "DEL-303",
+      "po": "PO-404",
+      "carrier": "Regional Freight Co",
+      "delivered_at": "2026-10-20",
+      "notes": "Delivered 10 days after promised date; customs paperwork caused delay."
+    }
+  ]
+}

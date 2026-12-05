@@ -1,0 +1,50 @@
+{
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "purchase_orders": [
+    {
+      "id": "PO-401",
+      "vendor": "Apex Power Systems",
+      "item": "2000 kW standby generator",
+      "ordered_at": "2026-06-10",
+      "promised_delivery": "2026-08-15",
+      "actual_delivery": "2026-08-20",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-402",
+      "vendor": "Cobalt Electrical",
+      "item": "480V switchgear (prior project)",
+      "ordered_at": "2026-07-01",
+      "promised_delivery": "2026-09-05",
+      "actual_delivery": "2026-09-12",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-403",
+      "vendor": "Meridian Power Systems",
+      "item": "UPS system (prior project)",
+      "ordered_at": "2026-05-20",
+      "promised_delivery": "2026-07-01",
+      "actual_delivery": "2026-06-28",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-404",
+      "vendor": "NorthStar Transformers",
+      "item": "15 kV/480V transformers (prior project)",
+      "ordered_at": "2026-08-05",
+      "promised_delivery": "2026-10-10",
+      "actual_delivery": "2026-10-20",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-405",
+      "vendor": "Apex Power Systems",
+      "item": "480V switchgear (prior project)",
+      "ordered_at": "2026-09-15",
+      "promised_delivery": "2026-11-20",
+      "actual_delivery": "2026-11-25",
+      "status": "delivered"
+    }
+  ]
+}

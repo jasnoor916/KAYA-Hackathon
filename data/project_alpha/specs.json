@@ -1,0 +1,42 @@
+{
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "specs": [
+    {
+      "id": "SPEC-EL-2.04",
+      "title": "480V Switchgear",
+      "requirements": [
+        "Switchgear shall be listed to UL 1558.",
+        "Bus bracing shall be rated for 4-cycle short-time withstand.",
+        "Main breaker rating shall be 2000 A or greater.",
+        "Each feeder shall be equipped with a ground-fault protective device."
+      ]
+    },
+    {
+      "id": "SPEC-EL-3.10",
+      "title": "Standby Generator Package",
+      "requirements": [
+        "Generator rating shall be 2000 kW standby.",
+        "Package shall include automatic transfer switch.",
+        "Generator shall be mounted on a base tank with 24-hour fuel capacity."
+      ]
+    },
+    {
+      "id": "SPEC-EL-4.02",
+      "title": "480V UPS System",
+      "requirements": [
+        "UPS capacity shall be 1500 kVA.",
+        "UPS shall provide 10 minutes of battery ride time at full load.",
+        "UPS shall include bypass maintenance switch."
+      ]
+    },
+    {
+      "id": "SPEC-EL-5.11",
+      "title": "Dry-Type Transformers",
+      "requirements": [
+        "Transformers shall be 15 kV primary / 480V secondary, dry-type.",
+        "Impedance shall be 5.75% or greater.",
+        "Transformers shall include temperature monitors."
+      ]
+    }
+  ]
+}
