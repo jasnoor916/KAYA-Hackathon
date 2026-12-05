@@ -23,7 +23,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from .agent import AmberComputer
-from .report import render_markdown
+from .report import render_markdown, render_summary
+from . import tts
 
 PORT = int(os.environ.get("AMBER_WEB_PORT", "8010"))
 
@@ -388,6 +389,19 @@ def _page(title: str, body: str) -> str:
   .sub-list li {{ font-size: 13px; line-height: 1.5; margin: 3px 0; color: #2a3b4c; }}
   .sub-quote {{ font-size: 13px; color: #44566a; background: #f7f8fa; border-radius: 6px;
                padding: 8px 10px; font-style: italic; margin: 6px 0; line-height: 1.45; }}
+
+  /* ---- Executive summary ---- */
+  .exec-summary {{ font-size: 15px; line-height: 1.6; color: #1c2733; margin: 12px 0 0;
+                   padding: 14px 16px; background: linear-gradient(135deg, #eef4fb, #f5f8fc);
+                   border-left: 4px solid #1d4e7a; border-radius: 8px; }}
+
+  /* ---- RAG risk indicator ---- */
+  .rag {{ display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+         text-transform: uppercase; letter-spacing: .04em; padding: 2px 9px; border-radius: 999px; }}
+  .rag-red {{ background: #fbe3e3; color: #b02020; }}
+  .rag-amber {{ background: #fdf0e0; color: #a15c00; }}
+  .rag-green {{ background: #e3f5e9; color: #1a7f37; }}
+  .rag-dot {{ width: 7px; height: 7px; border-radius: 50%; background: currentColor; }}
 </style>
 </head>
 <body>
@@ -508,6 +522,18 @@ class WebUI:
             chance_str = f"{chance:.0%}" if isinstance(chance, (int, float)) else "n/a"
             risk_flag = " ⚠ needs human" if risk.get("needs_human") else ""
 
+            # RAG (red/amber/green) risk indicator from chance of missing.
+            if isinstance(chance, (int, float)):
+                if chance > 0.5:
+                    rag_cls, rag_label = "rag-red", "high risk"
+                elif chance > 0.2:
+                    rag_cls, rag_label = "rag-amber", "watch"
+                else:
+                    rag_cls, rag_label = "rag-green", "on track"
+                rag_html = f"<span class='rag {rag_cls}'><span class='rag-dot'></span>{rag_label}</span>"
+            else:
+                rag_html = "<span class='rag rag-amber'><span class='rag-dot'></span>unknown</span>"
+
             # Vendor reply section
             reply_html = ""
             if reply:
@@ -576,6 +602,7 @@ class WebUI:
     <span class="sub-id">{escape(sid)}</span>
     <span class="sub-vendor">{escape(d['vendor'])}</span>
     <span class="sub-meta">{d.get('days_late',0)}d late · {escape(d.get('status',''))}</span>
+    {rag_html}
     <span class="sub-chev">▾</span>
   </div>
   <div class="sub-body">
@@ -763,8 +790,22 @@ class WebUI:
     <div class="conf-cell"><div class="t">Forecasts</div>{_meter(cb.get('forecasts'))}</div>
   </div>"""
             cards_html = self._submittal_cards_html(report)
+            summary_text = render_summary(report)
+            summarize_html = (
+                f"<div class='card' id='summary-card'>"
+                f"<div style='display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap'>"
+                f"<h2 style='margin:0'>Executive summary</h2>"
+                f"<div>"
+                f"<button onclick=\"speakSummary()\">🔊 Summarise &amp; speak</button> "
+                f"<button onclick=\"copySummary()\">Copy summary</button>"
+                f"</div></div>"
+                f"<p class='exec-summary' id='summary-text'>{escape(summary_text)}</p>"
+                f"<p class='muted' style='margin-top:8px'>A plain-language brief of the whole job — "
+                f"click to have it spoken aloud (requires a speech engine) or copy it.</p>"
+                f"</div>")
             report_html = (
                 f"<div class='tab-panel' id='t-report'>"
+                f"{summarize_html}"
                 f"<div class='card'><h2>Confidence</h2>"
                 f"<p class='muted'>Overall confidence {report.get('overall_confidence')} — a blend "
                 f"of the agent's confidence in its findings, the actions it took, and its "
@@ -854,6 +895,34 @@ function showTab(btn, id) {{
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
 }}
+function speakSummary() {{
+  var el = document.getElementById('summary-text');
+  if (!el) return;
+  fetch('/job/{escape(job_id)}/summarize', {{method: 'POST'}})
+    .then(r => r.json())
+    .then(data => {{
+      if (data.text) {{
+        el.textContent = data.text;
+        if (data.spoken) {{
+          var btn = document.querySelector("button[onclick='speakSummary()']");
+          if (btn) btn.textContent = '✓ Summarised & spoken';
+        }} else {{
+          var btn = document.querySelector("button[onclick='speakSummary()']");
+          if (btn) btn.textContent = '✓ Summarised (no speech engine)';
+        }}
+      }}
+    }})
+    .catch(() => {{}});
+}}
+function copySummary() {{
+  var el = document.getElementById('summary-text');
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => {{
+    var btn = document.querySelector("button[onclick='copySummary()']");
+    if (btn) {{ var prev = btn.textContent; btn.textContent = '✓ Copied';
+      setTimeout(() => btn.textContent = prev, 1500); }}
+  }});
+}}
 </script>"""
         return _page(job_id, body)
 
@@ -872,17 +941,38 @@ function showTab(btn, id) {{
             if len(parts) >= 3 and parts[0] == "job":
                 job_id = parts[1]
                 action = parts[2]
+
+                # Summarise endpoint: generate + speak the executive summary.
+                if action == "summarize":
+                    report_path = os.path.join(
+                        self.agent.store.root, job_id, "report.json")
+                    if not os.path.exists(report_path):
+                        return 404, _page("Not found",
+                                          f"<div class='card'><h2>No report yet</h2>"
+                                          f"<p class='muted'>The job has not finished.</p></div>")
+                    with open(report_path, "r", encoding="utf-8") as f:
+                        report = json.load(f)
+                    text = render_summary(report)
+                    spoken = tts.speak(text)
+                    return 200, json.dumps({"text": text, "spoken": spoken})
+
                 action_id = form.get("action_id", [""])[0]
                 if action == "approve":
                     res = self.agent.approve(job_id, action_id)
+                    spoken = (f"Approved. {res['action_type']} to {res['target']} "
+                              f"has been executed for action {action_id}.")
                 elif action == "deny":
                     res = self.agent.deny(job_id, action_id)
+                    spoken = (f"Denied. The action {action_id} to {res['target']} "
+                              f"was rejected and not executed.")
                 else:
                     return 400, _page("Error", "<div class='card'><h2>Unknown action</h2></div>")
                 if res is None:
                     return 404, _page("Not found",
                                       f"<div class='card'><h2>No such action</h2>"
                                       f"<p class='muted'>{escape(action_id)}</p></div>")
+                # Speak the outcome aloud (best-effort; silent if no engine).
+                tts.speak(spoken)
                 state = self.agent.store.load_job(job_id)
                 if state is not None:
                     self.agent.run_job(state.job_text, job_id, auto_approve=False)
@@ -893,10 +983,11 @@ function showTab(btn, id) {{
 class Handler(BaseHTTPRequestHandler):
     webui: "WebUI" = None  # set by serve()
 
-    def _send(self, code: int, body: str, headers: dict | None = None):
+    def _send(self, code: int, body: str, headers: dict | None = None,
+              content_type: str = "text/html; charset=utf-8"):
         data = body.encode("utf-8")
         self.send_response(code)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         for k, v in (headers or {}).items():
             self.send_header(k, v)
@@ -918,7 +1009,9 @@ class Handler(BaseHTTPRequestHandler):
             job_id = parsed.path.strip("/").split("/")[1]
             self._send(303, "", {"Location": f"/job/{job_id}"})
         else:
-            self._send(code, body)
+            ctype = "application/json; charset=utf-8" if "/summarize" in parsed.path \
+                else "text/html; charset=utf-8"
+            self._send(code, body, content_type=ctype)
 
     def log_message(self, fmt, *args):
         pass  # keep the console clean

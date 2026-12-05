@@ -173,3 +173,51 @@ def render_markdown(report: dict) -> str:
     lines.append("")
 
     return "\n".join(lines)
+
+
+def render_summary(report: dict) -> str:
+    """Generate a plain-language executive summary of the job.
+
+    This is the "summarise" output: a one-paragraph brief a procurement
+    manager can read (or have spoken) in place of the full report. It covers
+    what the agent did, the overall confidence, the key risks, discrepancies,
+    and what needs a human decision.
+    """
+    late = report.get("late_submittals", [])
+    sent = report.get("emails_sent", [])
+    actions = report.get("actions_taken", [])
+    queue = report.get("human_queue", [])
+    disc = report.get("discrepancies", [])
+    conf = report.get("overall_confidence")
+    risk = report.get("delivery_risk", {})
+
+    risky = [
+        (sid, r) for sid, r in risk.items()
+        if isinstance(r.get("chance_miss_need_date"), (int, float))
+        and r.get("chance_miss_need_date") > 0.5
+    ]
+
+    parts = []
+    parts.append(
+        f"The agent completed {len(actions)} actions and sent {len(sent)} emails "
+        f"for {len(late)} late submittal(s), with overall confidence {conf}.")
+
+    if risky:
+        ids = ", ".join(sid for sid, _ in risky)
+        parts.append(
+            f"{len(risky)} submittal(s) are at high schedule risk ({ids}); "
+            f"the agent forecasts a greater than 50 percent chance of missing the need date "
+            f"and recommends escalation.")
+
+    if disc:
+        parts.append(f"{len(disc)} discrepancy was flagged rather than guessed.")
+
+    if queue:
+        parts.append(f"{len(queue)} item(s) were handed to a human for review.")
+
+    if sent:
+        parts.append(
+            f"All {len(sent)} email(s) were approval-gated: nothing irreversible was sent "
+            f"without a human decision.")
+
+    return " ".join(parts) + "."

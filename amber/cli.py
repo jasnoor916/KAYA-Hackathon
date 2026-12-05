@@ -57,23 +57,27 @@ def cmd_run(args) -> int:
 
 
 def cmd_approve(args) -> int:
+    from . import tts
     agent = AmberComputer()
     action = agent.approve(args.job_id, args.action_id)
     if action is None:
         print(f"No pending action {args.action_id} for job {args.job_id}")
         return 1
     print(f"Approved and executed: {args.action_id} ({action['action_type']} -> {action['target']})")
+    tts.speak(f"Approved. {action['action_type']} to {action['target']} has been executed.")
     _print_state(agent.store.load_job(args.job_id).to_dict())
     return 0
 
 
 def cmd_deny(args) -> int:
+    from . import tts
     agent = AmberComputer()
     action = agent.deny(args.job_id, args.action_id)
     if action is None:
         print(f"No pending action {args.action_id} for job {args.job_id}")
         return 1
     print(f"Denied: {args.action_id} ({action['action_type']} -> {action['target']})")
+    tts.speak(f"Denied. The action {args.action_id} to {action['target']} was not executed.")
     return 0
 
 
