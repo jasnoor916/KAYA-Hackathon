@@ -139,17 +139,40 @@ def test_report_is_structured_and_cited(agent):
     assert report["sources"], "report must aggregate sources"
 
 
-def test_low_confidence_is_handed_to_human(agent):
+def test_risky_forecast_is_handed_to_human(agent):
     agent.run_job(JOB, "conf-job", auto_approve=True)
     with open(agent.store.root + "/conf-job/report.json") as f:
         report = json.load(f)
     flagged = [q for q in report["human_queue"] if "forecast" in q["item"].lower()]
-    assert flagged, "low-confidence forecasts must be handed to a human"
-    # The forecast confidence is low (thin vendor history) and is handed off,
-    # but the overall job confidence reflects the high-confidence core work.
+    assert flagged, "risky forecasts must be handed to a human"
+    # With enriched vendor history the forecasts are high-confidence, but a
+    # forecast whose chance of missing the need date exceeds 0.5 is still
+    # handed off — the agent flags high risk rather than guessing.
     cb = report["confidence_breakdown"]
-    assert cb["forecasts"] < 0.7
+    assert cb["forecasts"] >= 0.7
     assert report["overall_confidence"] >= 0.7
+    # At least one forecast must carry a real chance-of-miss value.
+    chances = [r.get("chance_miss_need_date")
+               for r in report["delivery_risk"].values()
+               if r.get("chance_miss_need_date") is not None]
+    assert chances, "forecasts should carry a chance-of-miss value"
+
+
+def test_thin_data_forecast_abstains_to_human(agent):
+    # A vendor with no delivered-order history must abstain (low confidence)
+    # and hand the forecast to a human rather than guessing a window.
+    from amber.world import ProjectWorld
+    from amber.agent import AmberComputer
+    from amber.state import StateStore
+    from amber.specialists import DeliveryRiskSpecialist
+    world = ProjectWorld()
+    spec = DeliveryRiskSpecialist().forecast(
+        vendor="Unknown Vendor", anchor_date="2026-12-01",
+        need_date="2026-12-15", po_history=world.list_purchase_orders(),
+        mode="submittal")
+    assert spec["confidence"] < 0.7
+    assert spec["needs_human"] is True
+    assert spec["expected_window"] is None
 
 
 def test_discrepancy_is_flagged_not_guessed(agent):

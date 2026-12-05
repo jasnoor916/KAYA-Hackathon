@@ -34,15 +34,25 @@ def _print_state(state: dict) -> None:
             print(f"  - {a['action_id']}  [{a['action_type']} -> {a['target']}]  ({a.get('reason', '')})")
 
 
+def _auto_job_id(job_text: str) -> str:
+    """Generate a short, stable job id from the job text (no --job-id needed)."""
+    import hashlib
+    words = [w for w in job_text.split() if w.isalnum()][:4]
+    slug = "-".join(words).lower()[:24] or "job"
+    digest = hashlib.sha1(job_text.encode("utf-8")).hexdigest()[:6]
+    return f"{slug}-{digest}"
+
+
 def cmd_run(args) -> int:
     agent = AmberComputer()
-    state = agent.run_job(args.job_text, args.job_id, auto_approve=args.auto_approve)
+    job_id = args.job_id or _auto_job_id(args.job_text)
+    state = agent.run_job(args.job_text, job_id, auto_approve=args.auto_approve)
     _print_state(state)
     if state["status"] == "awaiting_approval":
         print("\nHalted: waiting for human approval. Approve with:")
-        print(f"  python -m amber.cli approve {args.job_id} <action_id>")
+        print(f"  python -m amber.cli approve {job_id} <action_id>")
     if args.report:
-        _print_report(args.job_id, args.format)
+        _print_report(job_id, args.format)
     return 0
 
 
@@ -147,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_run = sub.add_parser("run", help="Run or resume a job")
     p_run.add_argument("job_text")
-    p_run.add_argument("--job-id", required=True)
+    p_run.add_argument("--job-id", default=None, help="Job id (auto-generated from the job text if omitted)")
     p_run.add_argument("--auto-approve", action="store_true",
                        help="Demo mode: auto-approve irreversible actions (a human approves in the demo)")
     p_run.add_argument("--report", action="store_true")

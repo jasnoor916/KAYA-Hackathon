@@ -1,5 +1,5 @@
 {
-  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md.",
+  "_provenance": "Synthetic sample data created for the Kaya AI Grand Challenge demo. Not from any real project. See data/README_DATA.md. Each vendor carries 3 delivered historical orders so the delivery-risk specialist can forecast from real observed lead times / slips.",
   "purchase_orders": [
     {
       "id": "PO-401",
@@ -44,6 +44,69 @@
       "ordered_at": "2026-09-15",
       "promised_delivery": "2026-11-20",
       "actual_delivery": "2026-11-25",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-406",
+      "vendor": "Apex Power Systems",
+      "item": "480V switchgear (prior project)",
+      "ordered_at": "2026-03-01",
+      "promised_delivery": "2026-04-15",
+      "actual_delivery": "2026-04-19",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-407",
+      "vendor": "Cobalt Electrical",
+      "item": "480V switchgear alternate (prior project)",
+      "ordered_at": "2026-02-20",
+      "promised_delivery": "2026-03-20",
+      "actual_delivery": "2026-03-29",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-408",
+      "vendor": "Cobalt Electrical",
+      "item": "480V switchgear (prior project)",
+      "ordered_at": "2026-06-10",
+      "promised_delivery": "2026-08-01",
+      "actual_delivery": "2026-08-07",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-409",
+      "vendor": "Meridian Power Systems",
+      "item": "UPS system (prior project)",
+      "ordered_at": "2026-01-15",
+      "promised_delivery": "2026-03-15",
+      "actual_delivery": "2026-03-12",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-410",
+      "vendor": "Meridian Power Systems",
+      "item": "480V UPS system (prior project)",
+      "ordered_at": "2026-04-10",
+      "promised_delivery": "2026-06-01",
+      "actual_delivery": "2026-05-29",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-411",
+      "vendor": "NorthStar Transformers",
+      "item": "15 kV/480V transformers (prior project)",
+      "ordered_at": "2025-11-20",
+      "promised_delivery": "2026-01-15",
+      "actual_delivery": "2026-01-28",
+      "status": "delivered"
+    },
+    {
+      "id": "PO-412",
+      "vendor": "NorthStar Transformers",
+      "item": "15 kV/480V transformers (prior project)",
+      "ordered_at": "2026-03-01",
+      "promised_delivery": "2026-05-01",
+      "actual_delivery": "2026-05-10",
       "status": "delivered"
     }
   ]
