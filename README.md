@@ -43,9 +43,17 @@ python -m amber.mcp_server
 
 `python -m amber.web` opens a small zero-dependency web app where a procurement
 manager can do everything without touching the command line: watch jobs run,
-see each irreversible action the agent wants to take, **Approve / Deny** it,
-and read the structured report and full audit trail. This is the product face
-of the agent for the "would a procurement manager use it tomorrow?" criterion.
+see each irreversible action the agent wants to take, **Approve / Deny** it (the
+decision is **spoken aloud** via text-to-speech), and read the structured report
+and full audit trail. The **Report** tab carries an **Executive summary** with a
+**Summarise & speak** button that generates a plain-language brief and reads it
+back, and every submittal card is tagged with a **RAG (red/amber/green) risk
+indicator** for at-a-glance triage. This is the product face of the agent for
+the "would a procurement manager use it tomorrow?" criterion.
+
+Text-to-speech uses the platform's built-in engine — macOS `say` on a Mac,
+`espeak-ng`/`espeak`/`spd-say` on Linux — with a graceful silent no-op fallback
+when no engine is present, so it never breaks the run.
 
 ## Demo scenarios
 
@@ -124,6 +132,9 @@ plain-English job
 | `amber/specialists.py` | Mock vertical agents: delivery-risk forecasting, submittal compliance, reply interpretation. |
 | `amber/approval.py` | Human approval gate for irreversible actions. |
 | `amber/state.py` | Durable job state, audit trail, world snapshots. |
+| `amber/report.py` | Structured report rendering (markdown) + executive summary. |
+| `amber/tts.py` | Zero-dependency text-to-speech (macOS `say` / Linux `espeak-ng`) for approve/deny + report summary. |
+| `amber/web.py` | Zero-dependency web UI (human-in-the-loop workspace). |
 | `amber/mcp_server.py` | MCP server (stdio JSON-RPC) so Amber can call this agent. |
 | `amber/cli.py` | CLI: run / approve / deny / status / report / audit / demo / mcp. |
 | `data/project_alpha/` | Synthetic but realistic data-center project (see `data/README_DATA.md`). |
@@ -143,7 +154,7 @@ All project data is **synthetic sample data created for this hackathon** — no 
 ## Testing
 
 ```bash
-python -m pytest -q        # 14 acceptance checks, no network, no API keys
+python -m pytest -q        # 18 acceptance checks, no network, no API keys
 ```
 
 Covers: approval gating, denial, restart idempotency, mid-approval resume, structured output, source citations, confidence handoff, discrepancy flagging, tool contracts, MCP callability, and generic-plan fallback.

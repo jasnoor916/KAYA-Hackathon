@@ -152,6 +152,12 @@ amber/
   report.py                render_markdown(report) → human-readable markdown with
                            confidence breakdown, ranked submittals, ranked delivery
                            risk, discrepancies, actions, human queue, sources.
+                           render_summary(report) → plain-language executive brief.
+  tts.py                   zero-dep text-to-speech output: macOS 'say' (or
+                           espeak-ng/espeak/spd-say on Linux), graceful no-op
+                           fallback (never crashes without a speech engine).
+                           speak(text), available(). Wired into approve/deny
+                           and the report summarise button.
 data/project_alpha/        synthetic data: submittals.json (SUB-101–105),
                            mailbox.json (M-2001–2004), schedule.json,
                            purchase_orders.json (PO-401–405), deliveries.json,
@@ -219,7 +225,10 @@ CONTEXT.md                THIS FILE — handoff context.
 | Any job (1.1) | ✅ | generic-triage planner fallback |
 | Tamper-evident audit | ✅ | hash-chained (verify_audit) |
 | Prompt-injection defense | ✅ | detect_injection() |
-| Product UI (customer value) | ✅ | web.py (sidebar, tabs, pipeline, cards) |
+| Product UI (customer value) | ✅ | web.py (sidebar, tabs, pipeline, cards, exec summary) |
+| Text-to-speech output | ✅ | tts.py (speak on approve/deny + summarise) |
+| Summarise option | ✅ | render_summary() + Summarise & speak button |
+| RAG risk indicators | ✅ | red/amber/green on submittal cards |
 
 ## 7. Testing
 
@@ -228,6 +237,15 @@ CONTEXT.md                THIS FILE — handoff context.
 discrepancy flagging, structured report + sources, risky-forecast hand-off,
 thin-data abstention, generic job fallback, MCP run/status/report, web-UI approval
 flow, hash-chain integrity + tamper detection, prompt-injection detection.
+
+**Web UI features:** sidebar nav; tabbed job view (Plan / Approvals / Report /
+Audit); pipeline diagram with live stage status; expandable per-step tool calls;
+approval cards with drafted email previews, confidence meters, and cited sources;
+executive summary card with **Summarise & speak** + **Copy summary** buttons;
+**RAG (red/amber/green) risk indicators** on submittal cards; expandable submittal
+detail cards (click to drill into reply, risk, actions, sources); visual activity
+timeline with tamper-evidence badge. **TTS** speaks approval/denial confirmations
+and the report summary (macOS `say` / Linux `espeak-ng`; silent fallback).
 
 **Demo results (final, verified):**
 - `demo.py` → `done`, 7 actions, 4 emails.
@@ -351,6 +369,6 @@ repeat.
 
 ---
 
-**Last updated:** 2026-12-05. Commit `bd84878` (enriched vendor history; simplified
-run command). **Keep this file current** — update the "Last updated" line and
-relevant sections after every meaningful change.
+**Last updated:** 2026-12-05. Commit `567b562` (text-to-speech, executive summary,
+RAG indicators, summarise). **Keep this file current** — update the "Last updated"
+line and relevant sections after every meaningful change.

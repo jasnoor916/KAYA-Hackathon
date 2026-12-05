@@ -14,7 +14,10 @@ Deadline: **Sunday, December 6, 2026** (Devpost, 1:15 pm EST).
       and `python scripts/demo_events.py` (challenge 1.3, including the restart
       and the "no duplicates" check). Terminal recordings are fine and look
       authentic. Open the web UI (`python -m amber.web`) and click Approve on
-      an email to show the human-in-the-loop product surface.
+      an email to show the human-in-the-loop product surface — the decision is
+      **spoken aloud** (text-to-speech). In the **Report** tab, click
+      **Summarise & speak** to show the executive summary being read back, and
+      note the **RAG risk indicators** on each submittal card.
 - [ ] **Pitch deck (8–10 slides):** see `docs/PITCH_DECK.md`.
 - [ ] **Team:** names and affiliations (college) of all members — 2–4 members
       required; no solo entries.
@@ -40,10 +43,12 @@ python scripts/demo_events.py  # 1.3 demo: PASS, no duplicates
    goes to a human, never a guess.
 6. **Nothing is invented** — synthetic, documented data; discrepancies are
    flagged rather than papered over.
+7. **Product polish** — web UI with approve/deny (spoken aloud), a summarise
+   button that reads the executive brief, and RAG risk indicators for at-a-glance
+   triage.
 
 ## Round 2 ideas (if shortlisted)
 
 - LLM-backed reply interpretation and submittal compliance (same contract).
 - Real connector adapters (Procore / P6 / mailbox) behind the tool interface.
-- A small web UI for the human approval queue and the report.
 - More job templates (bid follow-up, delivery expediting, RFI chasing).
